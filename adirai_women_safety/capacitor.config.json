@@ -1,0 +1,9 @@
+{
+  "appId": "com.haxxel.adiraisafety",
+  "appName": "Adirai Women Safety AI",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#020617"
+  }
+}

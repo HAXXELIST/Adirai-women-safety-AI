@@ -1,0 +1,17 @@
+{
+  "name": "adirai-women-safety-ai",
+  "version": "1.0.0",
+  "description": "Adirai Women Safety AI by Haxxel — GPS SOS, Evidence Locker, Fake Call, Safe Journey & Helplines",
+  "scripts": {
+    "prepare:www": "mkdir -p www && cp index.html manifest.json sw.js icon-192.png icon-512.png www/",
+    "build:apk": "npm run prepare:www && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/geolocation": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
