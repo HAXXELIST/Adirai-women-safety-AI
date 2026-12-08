@@ -1,0 +1,47 @@
+name: Build Adirai Women Safety AI APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Build Android APK
+        run: |
+          if [ -d "adirai_women_safety" ] && [ -f "adirai_women_safety/index.html" ]; then cd adirai_women_safety; fi
+          mkdir -p www
+          npm init -y || true
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/geolocation@7
+          cp index.html manifest.json sw.js icon-192.png icon-512.png www/ || true
+          if [ ! -f "capacitor.config.json" ]; then npx cap init "Adirai Women Safety AI" "com.haxxel.adiraisafety" --web-dir www; fi
+          npx cap add android || true
+          npx cap sync android
+          sed -i 's/minSdkVersion = 2[0-5]/minSdkVersion = 26/g' android/variables.gradle || true
+          python3 -c "mf='android/app/src/main/AndroidManifest.xml'; t=open(mf).read(); p='<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><uses-permission android:name=\"android.permission.RECORD_AUDIO\"/><uses-permission android:name=\"android.permission.VIBRATE\"/><uses-permission android:name=\"android.permission.CALL_PHONE\"/>'; open(mf,'w').write(t.replace('<application', p+'<application', 1) if 'ACCESS_FINE_LOCATION' not in t else t)"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Adirai-Women-Safety-AI-APK
+          path: "**/android/app/build/outputs/apk/debug/app-debug.apk"
